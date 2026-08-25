@@ -134,7 +134,73 @@ function parseDailyVoice(text){const t=text.toLowerCase().replace(/,/g,'');const
 function norm(s){return s.toLowerCase().replace(/barbell /g,'').replace(/db /g,'').replace(/dumbbell /g,'').replace(/-/g,' ').trim()}
 function bestExerciseMatch(text){let best=null;for(const e of workoutMap[$('session').value]){const n=norm(e);if(text.includes(n)||n.split(' ').every(w=>text.includes(w))){if(!best||n.length>norm(best).length)best=e}}return best}
 function parseWorkoutVoice(text){const t=text.toLowerCase().replace(/,/g,' '),ex=bestExerciseMatch(t);if(!ex)return;const card=[...document.querySelectorAll('.exercise-card')].find(c=>c.dataset.exercise===ex);if(!card)return;const pairs=[...t.matchAll(/(\d+(?:\.\d+)?)\s*(?:pounds?|lbs?)?\s*(?:for|x|by)\s*(\d+)/g)].map(m=>({weight:+m[1],reps:+m[2]}));if(!pairs.length)return;const sets=card.querySelector('.sets');sets.innerHTML='';pairs.forEach((p,i)=>sets.insertAdjacentHTML('beforeend',setRowHTML(i+1,p.weight,p.reps)));card.querySelectorAll('.set-row').forEach(r=>wireRemove(r,card))}
-function voice(button,box,onText){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){box.textContent='Voice capture is not supported here. Chrome or Edge works best.';return}const r=new SR();r.lang='en-US';r.interimResults=false;r.maxAlternatives=1;button.classList.add('listening');button.textContent='● LISTENING...';r.onresult=e=>{const text=e.results[0][0].transcript;box.textContent=text;onText(text)};r.onerror=e=>box.textContent='Voice error: '+e.error;r.onend=()=>{button.classList.remove('listening');button.textContent=button.id==='dailyMic'?'🎙 VOICE LOG DAILY':'🎙 VOICE LOG WORKOUT'};r.start()}
+function voice(button,box,onText){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){box.textContent='Voice capture is not supported here. Chrome or Edge works best.';return}
+
+  if(button._recognition){
+    button._manualStop=true;
+    button.textContent='PROCESSING...';
+    try{button._recognition.stop()}catch(e){}
+    return;
+  }
+
+  const r=new SR();
+  button._recognition=r;
+  button._manualStop=false;
+  button._voiceText='';
+  r.lang='en-US';
+  r.interimResults=true;
+  r.continuous=true;
+  r.maxAlternatives=1;
+
+  button.classList.add('listening');
+  button.textContent='⏹ STOP';
+  box.textContent='Listening... tap STOP when finished.';
+
+  r.onresult=e=>{
+    let finalText=button._voiceText;
+    let interim='';
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      const chunk=e.results[i][0].transcript.trim();
+      if(e.results[i].isFinal){
+        finalText+=(finalText?' ':'')+chunk;
+      }else{
+        interim+=(interim?' ':'')+chunk;
+      }
+    }
+    button._voiceText=finalText;
+    const shown=(finalText+(interim?' '+interim:'')).trim();
+    if(shown)box.textContent=shown;
+  };
+
+  r.onerror=e=>{
+    if(e.error==='aborted' && button._manualStop)return;
+    if(e.error==='no-speech')box.textContent='I did not hear anything. Tap the mic and try again.';
+    else box.textContent='Voice error: '+e.error;
+  };
+
+  r.onend=()=>{
+    const text=(button._voiceText||'').trim();
+    button.classList.remove('listening');
+    button.textContent=button.id==='dailyMic'?'🎙 VOICE LOG DAILY':'🎙 VOICE LOG WORKOUT';
+    button._recognition=null;
+    button._manualStop=false;
+    if(text){
+      box.textContent=text;
+      onText(text);
+    }else if(!box.textContent || box.textContent==='Listening... tap STOP when finished.' || box.textContent==='PROCESSING...'){
+      box.textContent='Nothing captured. Tap the mic and try again.';
+    }
+  };
+
+  try{r.start()}catch(e){
+    button._recognition=null;
+    button.classList.remove('listening');
+    button.textContent=button.id==='dailyMic'?'🎙 VOICE LOG DAILY':'🎙 VOICE LOG WORKOUT';
+    box.textContent='Could not start voice capture. Check microphone permission and try again.';
+  }
+}
 
 function avg(a,k){const v=a.map(x=>+x[k]).filter(x=>x>0);return v.length?v.reduce((x,y)=>x+y,0)/v.length:null}
 async function allData(){return {daily:(await idbAll('daily')).sort((a,b)=>a.date.localeCompare(b.date)),workouts:(await idbAll('workouts')).sort((a,b)=>a.date.localeCompare(b.date))}}
