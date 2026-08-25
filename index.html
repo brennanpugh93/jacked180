@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0d10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="JACKED180">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>JACKED180</title>
+<style>
+:root{--bg:#0b0d10;--panel:#15191e;--panel2:#0f1216;--line:#2a3038;--text:#f4f7fa;--muted:#9099a5;--good:#2ecc71;--bad:#ff5d5d}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+body{padding-bottom:env(safe-area-inset-bottom)}button,input,select{font:inherit}.app{max-width:760px;margin:auto;padding:18px 14px 90px}
+.top{display:flex;justify-content:space-between;align-items:end;margin-bottom:14px}.brand h1{margin:0;font-size:24px;letter-spacing:.04em}.sub{font-size:12px;color:var(--muted);margin-top:4px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.tab{background:#11151a;color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:11px;font-weight:800}.tab.active{background:var(--text);color:var(--bg)}
+.panel{display:none}.panel.active{display:block}.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}.card h2{margin:0 0 12px;font-size:15px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+input,select{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:9px;padding:11px;font-size:16px}
+input:focus,select:focus{outline:none;border-color:#69727d}.yesno{display:grid;grid-template-columns:1fr 1fr;gap:8px}.choice{padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--muted);font-weight:900;text-align:center}.choice.selected{background:var(--text);color:var(--bg)}
+.btn{width:100%;border:0;border-radius:10px;padding:13px;font-weight:900;font-size:15px}.primary{background:var(--text);color:var(--bg)}.secondary{background:#11151a;color:var(--text);border:1px solid var(--line);margin-top:8px}.danger{background:#1a1010;color:#ff8b8b;border:1px solid #4a2020;margin-top:8px}
+.mic{background:#11151a;color:var(--text);border:1px solid var(--line);margin:10px 0}.mic.listening{border-color:var(--bad);color:var(--bad)}
+.date-nav{display:grid;grid-template-columns:46px 1fr 46px;gap:8px;align-items:end}.navbtn{height:43px;background:#11151a;color:var(--text);border:1px solid var(--line);border-radius:9px;font-weight:900}
+.exercise-card{padding:12px 0;border-bottom:1px solid var(--line)}.exercise-card:last-child{border-bottom:0}.exercise-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}.exname{font-weight:900;font-size:14px}.tiny{font-size:10px;color:var(--muted);margin-top:2px}.addset{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:11px;font-weight:800}
+.set-head,.set-row{display:grid;grid-template-columns:42px 1fr 1fr 34px;gap:8px;align-items:center}.set-head{font-size:10px;color:var(--muted);margin-bottom:5px}.set-row{margin-bottom:7px}.set-row input{padding:9px;font-size:15px}.setnum{text-align:center;color:var(--muted);font-weight:800}.remove-set{border:0;background:transparent;color:var(--muted);font-size:22px}
+.statgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.stat{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:11px}.stat .v{font-size:21px;font-weight:900}.stat .k{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.chart{width:100%;height:190px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px}.liftrow{display:grid;grid-template-columns:1.35fr .85fr .8fr;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}.liftrow:last-child{border-bottom:0}
+.notice,.voicebox{font-size:12px;color:var(--muted)}.voicebox{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:10px;min-height:38px;margin-bottom:10px}.footer{text-align:center;color:var(--muted);font-size:11px;margin-top:18px}
+.filelabel{display:block;width:100%;text-align:center;border-radius:10px;padding:13px;font-weight:900;background:#11151a;color:var(--text);border:1px solid var(--line);margin-top:8px;cursor:pointer}.filelabel input{display:none}
+.status{display:inline-block;padding:4px 8px;border:1px solid var(--line);border-radius:999px;font-size:10px;color:var(--muted)}
+@media(max-width:520px){.grid2{grid-template-columns:1fr 1fr}.set-head,.set-row{grid-template-columns:34px 1fr 72px 28px}}
+</style>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+<div class="app">
+  <div class="top"><div class="brand"><h1>JACKED180</h1><div class="sub">Make the 180. Track what matters.</div></div><div><div class="sub" id="weekLabel"></div><span class="status" id="dbStatus">LOCAL DATA</span></div></div>
+  <div class="tabs"><button class="tab active" data-tab="daily">TODAY</button><button class="tab" data-tab="workout">WORKOUT</button><button class="tab" data-tab="analytics">ANALYTICS</button></div>
+
+  <section id="daily" class="panel active">
+    <div class="card">
+      <h2>Daily Check-In</h2>
+      <div class="date-nav"><button class="navbtn" data-move="-1" data-target="date">‹</button><div><label>Date</label><input id="date" type="date"></div><button class="navbtn" data-move="1" data-target="date">›</button></div>
+      <button class="btn secondary" id="todayDaily">TODAY</button>
+      <button class="btn mic" id="dailyMic">🎙 VOICE LOG DAILY</button>
+      <div class="voicebox" id="dailyVoice">Say: “weight 188.6, steps 9200, calories 1950, protein 165, first alarm yes.”</div>
+      <div class="grid2">
+        <div><label>Weight</label><input id="weight" type="number" step="0.1"></div>
+        <div><label>Steps</label><input id="steps" type="number"></div>
+        <div><label>Step Goal</label><input id="stepGoal" type="number" readonly></div>
+        <div><label>Calories</label><input id="calories" type="number"></div>
+        <div><label>Protein (g)</label><input id="protein" type="number"></div>
+      </div>
+      <div style="margin-top:12px"><label>Up on first alarm?</label><div class="yesno"><div class="choice" data-alarm="Yes">YES</div><div class="choice" data-alarm="No">NO</div></div></div>
+      <button class="btn primary" style="margin-top:14px" id="saveDailyBtn">SAVE DAY</button><div class="notice" id="dailyMsg"></div>
+    </div>
+  </section>
+
+  <section id="workout" class="panel">
+    <div class="card">
+      <h2>Workout Log</h2>
+      <div class="date-nav"><button class="navbtn" data-move="-1" data-target="wdate">‹</button><div><label>Date</label><input id="wdate" type="date"></div><button class="navbtn" data-move="1" data-target="wdate">›</button></div>
+      <button class="btn secondary" id="todayWorkout">TODAY</button>
+      <div style="margin-top:10px"><label>Session</label><select id="session"><option>LEGS</option><option>PUSH</option><option>PULL</option><option>CARDIO</option><option>TOTAL</option></select></div>
+      <button class="btn mic" id="workoutMic">🎙 VOICE LOG WORKOUT</button>
+      <div class="voicebox" id="workoutVoice">Say: “back squat 185 for 5, 185 for 5, 185 for 3, 175 for 5.”</div>
+      <div id="exerciseList"></div>
+      <button class="btn primary" style="margin-top:14px" id="saveWorkoutBtn">SAVE WORKOUT</button><div class="notice" id="workoutMsg"></div>
+    </div>
+  </section>
+
+  <section id="analytics" class="panel">
+    <div class="card"><h2>Scoreboard</h2><div class="statgrid">
+      <div class="stat"><div class="v" id="currentWeight">—</div><div class="k">Current Weight</div></div>
+      <div class="stat"><div class="v" id="weightChange">—</div><div class="k">Weight Change</div></div>
+      <div class="stat"><div class="v" id="alarmPct">—</div><div class="k">First Alarm</div></div>
+      <div class="stat"><div class="v" id="stepPct">—</div><div class="k">Step Goal</div></div>
+      <div class="stat"><div class="v" id="avgCals">—</div><div class="k">7d Avg Calories</div></div>
+      <div class="stat"><div class="v" id="avgProtein">—</div><div class="k">7d Avg Protein</div></div>
+    </div></div>
+    <div class="card"><h2>Weight Trend</h2><canvas id="weightChart" class="chart" width="700" height="190"></canvas></div>
+    <div class="card"><h2>Strength Progress</h2><div id="strengthRows"></div></div>
+    <div class="card">
+      <h2>Export</h2>
+      <div class="grid2"><div><label>From</label><input id="exportFrom" type="date"></div><div><label>To</label><input id="exportTo" type="date"></div></div>
+      <button class="btn secondary" id="last14">LAST 14 DAYS</button>
+      <button class="btn secondary" id="allTime">ALL TIME</button>
+      <button class="btn primary" style="margin-top:8px" id="exportExcelBtn">EXPORT EXCEL</button>
+      <div class="notice">Excel includes Dashboard, Daily, and Workouts tabs.</div>
+    </div>
+    <div class="card">
+      <h2>Backup & Restore</h2>
+      <button class="btn secondary" id="backupBtn">BACKUP ALL DATA</button>
+      <label class="filelabel">RESTORE BACKUP<input id="restoreInput" type="file" accept=".json,application/json"></label>
+      <div class="notice">Backup is a portable JSON file containing all daily and workout history.</div>
+    </div>
+  </section>
+  <div class="footer">No account. Data is stored on this device in IndexedDB. Export or back up whenever you want.</div>
+</div>
+
+<script>
+(function(){
+const START=new Date('2026-08-24T00:00:00');
+const workoutMap={LEGS:['Back Squat','Barbell RDL','DB Bulgarian Split Squat','DB Goblet Squat','DB RDL','Calf Raise'],PUSH:['Bench Press','Barbell Overhead Press','DB Incline Bench','DB Lateral Raise','DB Skull Crusher','Push-ups'],PULL:['Deadlift','Barbell Bent-Over Row','DB Hammer Curl','Strict Pull-ups','DB Rear-Delt Fly','Farmer Carry'],CARDIO:['Barbell Overhead Press','Close-Grip Bench','DB Goblet Squat'],TOTAL:['Power Clean','Front Squat','DB Push Press','Pull-ups','DB Walking Lunge','Farmer Carry']};
+const primary=['Back Squat','Bench Press','Deadlift','Barbell Overhead Press','Power Clean'];
+const $=id=>document.getElementById(id); let alarmChoice=''; let db;
+
+function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open('JACKED180',1);req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains('daily'))d.createObjectStore('daily',{keyPath:'date'});if(!d.objectStoreNames.contains('workouts'))d.createObjectStore('workouts',{keyPath:'id'})};req.onsuccess=()=>{db=req.result;resolve(db)};req.onerror=()=>reject(req.error)})}
+function store(name,mode='readonly'){return db.transaction(name,mode).objectStore(name)}
+function idbGet(name,key){return new Promise((res,rej)=>{const r=store(name).get(key);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function idbPut(name,val){return new Promise((res,rej)=>{const r=store(name,'readwrite').put(val);r.onsuccess=()=>res(val);r.onerror=()=>rej(r.error)})}
+function idbAll(name){return new Promise((res,rej)=>{const r=store(name).getAll();r.onsuccess=()=>res(r.result||[]);r.onerror=()=>rej(r.error)})}
+function idbClear(name){return new Promise((res,rej)=>{const r=store(name,'readwrite').clear();r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}
+
+function localISO(){const d=new Date(),o=d.getTimezoneOffset();return new Date(d.getTime()-o*60000).toISOString().slice(0,10)}
+function addDays(s,n){const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
+function weekFor(s){const d=new Date(s+'T00:00:00');return Math.max(1,Math.min(12,Math.floor(Math.floor((d-START)/86400000)/7)+1))}
+function stepGoalFor(s){const w=weekFor(s);return w>=9?12000:8000+(w-1)*500}
+function suggestedSession(s){const m={1:'LEGS',2:'PUSH',3:'PULL',4:'CARDIO',5:'TOTAL'};return m[new Date(s+'T00:00:00').getDay()]||'LEGS'}
+function selectAlarm(v){alarmChoice=v;document.querySelectorAll('.choice').forEach(x=>x.classList.toggle('selected',x.dataset.alarm===v))}
+function setRowHTML(n,w='',r=''){return `<div class="set-row"><div class="setnum">${n}</div><input type="number" step="0.5" class="set-weight" value="${w}" placeholder="lbs"><input type="number" class="set-reps" value="${r}" placeholder="reps"><button type="button" class="remove-set">×</button></div>`}
+function wireRemove(row,card){row.querySelector('.remove-set').onclick=()=>{const rows=card.querySelectorAll('.set-row');if(rows.length===1){row.querySelector('.set-weight').value='';row.querySelector('.set-reps').value='';return}row.remove();card.querySelectorAll('.set-row').forEach((r,i)=>r.querySelector('.setnum').textContent=i+1)}}
+
+async function loadDaily(){['weight','steps','calories','protein'].forEach(id=>$(id).value='');selectAlarm('');const d=$('date').value;$('stepGoal').value=stepGoalFor(d);$('weekLabel').textContent='WEEK '+weekFor(d)+' / 12';const x=await idbGet('daily',d);if(x){$('weight').value=x.weight;$('steps').value=x.steps;$('calories').value=x.calories;$('protein').value=x.protein;selectAlarm(x.firstAlarm||'')}}
+async function saveDaily(){const row={date:$('date').value,weight:$('weight').value?+$('weight').value:'',steps:$('steps').value?+$('steps').value:'',stepGoal:+$('stepGoal').value,calories:$('calories').value?+$('calories').value:'',protein:$('protein').value?+$('protein').value:'',firstAlarm:alarmChoice};await idbPut('daily',row);$('dailyMsg').textContent='Saved on this device.';renderAnalytics()}
+
+async function renderExercises(saved=null){const list=workoutMap[$('session').value]||[];$('exerciseList').innerHTML='';list.forEach((ex,i)=>{const card=document.createElement('div');card.className='exercise-card';card.dataset.exercise=ex;const old=saved?.exercises?.find(e=>e.exercise===ex);const rows=old?.sets?.length?old.sets.map((s,j)=>setRowHTML(j+1,s.weight,s.reps)).join(''):setRowHTML(1);card.innerHTML=`<div class="exercise-head"><div class="exname">${ex}<div class="tiny">${i===0?'Primary movement':''}</div></div><button type="button" class="addset">+ Add Set</button></div><div class="set-head"><div>Set</div><div>Weight</div><div>Reps</div><div></div></div><div class="sets">${rows}</div>`;card.querySelectorAll('.set-row').forEach(r=>wireRemove(r,card));card.querySelector('.addset').onclick=()=>{const rows=card.querySelectorAll('.set-row'),last=rows[rows.length-1],w=last.querySelector('.set-weight').value,r=last.querySelector('.set-reps').value;card.querySelector('.sets').insertAdjacentHTML('beforeend',setRowHTML(rows.length+1,w,r));wireRemove(card.querySelector('.sets').lastElementChild,card)};$('exerciseList').appendChild(card)})}
+async function loadWorkout(){const d=$('wdate').value,s=$('session').value;const saved=await idbGet('workouts',d+'|'+s);renderExercises(saved)}
+async function saveWorkout(){const session=$('session').value,exercises=[...document.querySelectorAll('.exercise-card')].map(c=>({exercise:c.dataset.exercise,sets:[...c.querySelectorAll('.set-row')].map((r,i)=>({set:i+1,weight:r.querySelector('.set-weight').value?+r.querySelector('.set-weight').value:'',reps:r.querySelector('.set-reps').value?+r.querySelector('.set-reps').value:''})).filter(s=>s.weight!==''||s.reps!=='')})).filter(e=>e.sets.length);const row={id:$('wdate').value+'|'+session,date:$('wdate').value,session,exercises};await idbPut('workouts',row);$('workoutMsg').textContent='Workout saved on this device.';renderAnalytics()}
+
+function parseDailyVoice(text){const t=text.toLowerCase().replace(/,/g,'');const pick=re=>{const m=t.match(re);return m?m[1]:''};const w=pick(/weight\s+(\d+(?:\.\d+)?)/),st=pick(/steps?\s+(\d+)/),c=pick(/calories?\s+(\d+)/),p=pick(/protein\s+(\d+)/);if(w)$('weight').value=w;if(st)$('steps').value=st;if(c)$('calories').value=c;if(p)$('protein').value=p;if(/first alarm\s+(yes|yeah|yep)/.test(t))selectAlarm('Yes');if(/first alarm\s+(no|nope)/.test(t))selectAlarm('No')}
+function norm(s){return s.toLowerCase().replace(/barbell /g,'').replace(/db /g,'').replace(/dumbbell /g,'').replace(/-/g,' ').trim()}
+function bestExerciseMatch(text){let best=null;for(const e of workoutMap[$('session').value]){const n=norm(e);if(text.includes(n)||n.split(' ').every(w=>text.includes(w))){if(!best||n.length>norm(best).length)best=e}}return best}
+function parseWorkoutVoice(text){const t=text.toLowerCase().replace(/,/g,' '),ex=bestExerciseMatch(t);if(!ex)return;const card=[...document.querySelectorAll('.exercise-card')].find(c=>c.dataset.exercise===ex);if(!card)return;const pairs=[...t.matchAll(/(\d+(?:\.\d+)?)\s*(?:pounds?|lbs?)?\s*(?:for|x|by)\s*(\d+)/g)].map(m=>({weight:+m[1],reps:+m[2]}));if(!pairs.length)return;const sets=card.querySelector('.sets');sets.innerHTML='';pairs.forEach((p,i)=>sets.insertAdjacentHTML('beforeend',setRowHTML(i+1,p.weight,p.reps)));card.querySelectorAll('.set-row').forEach(r=>wireRemove(r,card))}
+function voice(button,box,onText){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){box.textContent='Voice capture is not supported here. Chrome or Edge works best.';return}const r=new SR();r.lang='en-US';r.interimResults=false;r.maxAlternatives=1;button.classList.add('listening');button.textContent='● LISTENING...';r.onresult=e=>{const text=e.results[0][0].transcript;box.textContent=text;onText(text)};r.onerror=e=>box.textContent='Voice error: '+e.error;r.onend=()=>{button.classList.remove('listening');button.textContent=button.id==='dailyMic'?'🎙 VOICE LOG DAILY':'🎙 VOICE LOG WORKOUT'};r.start()}
+
+function avg(a,k){const v=a.map(x=>+x[k]).filter(x=>x>0);return v.length?v.reduce((x,y)=>x+y,0)/v.length:null}
+async function allData(){return {daily:(await idbAll('daily')).sort((a,b)=>a.date.localeCompare(b.date)),workouts:(await idbAll('workouts')).sort((a,b)=>a.date.localeCompare(b.date))}}
+function bestLift(workouts,ex){let b=null;workouts.forEach(w=>w.exercises.forEach(e=>{if(e.exercise===ex)e.sets.forEach(s=>{if(s.weight!==''&&s.reps!==''){const est=+s.weight*(1+(+s.reps/30));if(!b||est>b.est)b={weight:+s.weight,reps:+s.reps,est,date:w.date}}})}));return b}
+function drawWeight(d){const c=$('weightChart'),ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);if(d.length<2){ctx.fillStyle='#9099a5';ctx.font='14px system-ui';ctx.fillText('Log at least 2 weigh-ins to see trend.',18,40);return}const vals=d.map(x=>+x.weight),min=Math.min(...vals)-2,max=Math.max(...vals)+2,pad=28;ctx.strokeStyle='#2a3038';ctx.beginPath();ctx.moveTo(pad,10);ctx.lineTo(pad,c.height-pad);ctx.lineTo(c.width-10,c.height-pad);ctx.stroke();ctx.strokeStyle='#f4f7fa';ctx.lineWidth=2;ctx.beginPath();vals.forEach((v,i)=>{const x=pad+i*(c.width-pad-10)/(vals.length-1),y=10+(max-v)*(c.height-pad-20)/(max-min);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();ctx.fillStyle='#9099a5';ctx.font='11px system-ui';ctx.fillText(max.toFixed(1),2,18);ctx.fillText(min.toFixed(1),2,c.height-pad)}
+async function renderAnalytics(){const {daily,workouts}=await allData(),w=daily.filter(x=>x.weight!=='');$('currentWeight').textContent=w.length?(+w.at(-1).weight).toFixed(1):'—';$('weightChange').textContent=w.length>1?((+w.at(-1).weight)-(+w[0].weight)).toFixed(1):'—';const al=daily.filter(x=>x.firstAlarm);$('alarmPct').textContent=al.length?Math.round(100*al.filter(x=>x.firstAlarm==='Yes').length/al.length)+'%':'—';const st=daily.filter(x=>x.steps!=='');$('stepPct').textContent=st.length?Math.round(100*st.filter(x=>+x.steps>=+x.stepGoal).length/st.length)+'%':'—';const l=daily.slice(-7),c=avg(l,'calories'),p=avg(l,'protein');$('avgCals').textContent=c?Math.round(c):'—';$('avgProtein').textContent=p?Math.round(p)+'g':'—';$('strengthRows').innerHTML=primary.map(ex=>{const b=bestLift(workouts,ex);return `<div class="liftrow"><div>${ex}</div><div>${b?b.weight+' × '+b.reps:'—'}</div><div>${b?'e1RM '+Math.round(b.est):'—'}</div></div>`}).join('');drawWeight(w)}
+
+function downloadBlob(name,blob){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(u)}
+async function backup(){const data=await allData();downloadBlob('JACKED180_Backup_'+localISO()+'.json',new Blob([JSON.stringify({version:1,exportedAt:new Date().toISOString(),...data},null,2)],{type:'application/json'}))}
+async function restore(file){try{const text=await file.text(),data=JSON.parse(text);if(!Array.isArray(data.daily)||!Array.isArray(data.workouts))throw new Error('Invalid backup');await idbClear('daily');await idbClear('workouts');for(const x of data.daily)await idbPut('daily',x);for(const x of data.workouts)await idbPut('workouts',x);await loadDaily();await loadWorkout();await renderAnalytics();alert('Backup restored.')}catch(e){alert('Could not restore this backup.')}}
+
+async function exportExcel(){if(typeof XLSX==='undefined'){alert('Excel export library did not load. Reopen while connected to the internet.');return}const {daily,workouts}=await allData(),from=$('exportFrom').value,to=$('exportTo').value;const inRange=d=> (!from||d>=from)&&(!to||d<=to),D=daily.filter(x=>inRange(x.date)),W=workouts.filter(x=>inRange(x.date));const dailyRows=[['Date','Weight','Steps','Step Goal','Calories','Protein','First Alarm','Step Goal Hit','Protein Goal Hit']];D.forEach(x=>dailyRows.push([x.date,x.weight,x.steps,x.stepGoal,x.calories,x.protein,x.firstAlarm,x.steps!==''?(+x.steps>=+x.stepGoal?'Yes':'No'):'',x.protein!==''?(+x.protein>=160?'Yes':'No'):'']));const workoutRows=[['Date','Session','Exercise','Set','Weight','Reps','Volume','Est 1RM']];W.forEach(w=>w.exercises.forEach(e=>e.sets.forEach(s=>workoutRows.push([w.date,w.session,e.exercise,s.set,s.weight,s.reps,s.weight!==''&&s.reps!==''?+s.weight*+s.reps:'',s.weight!==''&&s.reps!==''?Math.round(+s.weight*(1+(+s.reps/30))):'']))));const weights=D.filter(x=>x.weight!==''),al=D.filter(x=>x.firstAlarm),st=D.filter(x=>x.steps!==''),pr=D.filter(x=>x.protein!==''),last7=D.slice(-7);const dash=[['JACKED180 - DASHBOARD',''],['Period',from&&to?from+' to '+to:'All Time'],['Metric','Value'],['Current Weight',weights.length?weights.at(-1).weight:''],['Starting Weight',weights.length?weights[0].weight:''],['Weight Change',weights.length>1?+weights.at(-1).weight-+weights[0].weight:''],['7-Day Avg Steps',avg(last7,'steps')||''],['7-Day Avg Calories',avg(last7,'calories')||''],['7-Day Avg Protein',avg(last7,'protein')||''],['First Alarm %',al.length?al.filter(x=>x.firstAlarm==='Yes').length/al.length:''],['Step Goal Hit %',st.length?st.filter(x=>+x.steps>=+x.stepGoal).length/st.length:''],['Protein Goal Hit %',pr.length?pr.filter(x=>+x.protein>=160).length/pr.length:''],['',''],['STRENGTH',''],['Lift','Best Set / Est 1RM'],...primary.map(ex=>{const b=bestLift(W,ex);return [ex,b?`${b.weight} x ${b.reps} / ${Math.round(b.est)}`:'']})];const wb=XLSX.utils.book_new(),wsD=XLSX.utils.aoa_to_sheet(dash),wsDaily=XLSX.utils.aoa_to_sheet(dailyRows),wsW=XLSX.utils.aoa_to_sheet(workoutRows);wsD['!cols']=[{wch:24},{wch:25}];wsDaily['!cols']=[{wch:12},{wch:10},{wch:10},{wch:11},{wch:10},{wch:10},{wch:12},{wch:14},{wch:16}];wsW['!cols']=[{wch:12},{wch:11},{wch:26},{wch:8},{wch:10},{wch:8},{wch:12},{wch:12}];XLSX.utils.book_append_sheet(wb,wsD,'Dashboard');XLSX.utils.book_append_sheet(wb,wsDaily,'Daily');XLSX.utils.book_append_sheet(wb,wsW,'Workouts');XLSX.writeFile(wb,'JACKED180_'+(from||'All')+'_to_'+(to||'Time')+'.xlsx')}
+
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active');if(b.dataset.tab==='analytics')renderAnalytics()});
+document.querySelectorAll('.choice').forEach(x=>x.onclick=()=>selectAlarm(x.dataset.alarm));
+document.querySelectorAll('.navbtn').forEach(b=>b.onclick=async()=>{const input=$(b.dataset.target);input.value=addDays(input.value,+b.dataset.move);if(input.id==='date')await loadDaily();else{$('session').value=suggestedSession(input.value);await loadWorkout()}});
+$('todayDaily').onclick=async()=>{$('date').value=localISO();await loadDaily()};$('todayWorkout').onclick=async()=>{$('wdate').value=localISO();$('session').value=suggestedSession($('wdate').value);await loadWorkout()};
+$('date').onchange=loadDaily;$('wdate').onchange=async()=>{$('session').value=suggestedSession($('wdate').value);await loadWorkout()};$('session').onchange=loadWorkout;
+$('saveDailyBtn').onclick=saveDaily;$('saveWorkoutBtn').onclick=saveWorkout;$('dailyMic').onclick=()=>voice($('dailyMic'),$('dailyVoice'),parseDailyVoice);$('workoutMic').onclick=()=>voice($('workoutMic'),$('workoutVoice'),parseWorkoutVoice);
+$('backupBtn').onclick=backup;$('restoreInput').onchange=e=>{if(e.target.files[0])restore(e.target.files[0])};$('exportExcelBtn').onclick=exportExcel;
+$('last14').onclick=()=>{$('exportTo').value=localISO();$('exportFrom').value=addDays(localISO(),-13)};$('allTime').onclick=()=>{$('exportFrom').value='';$('exportTo').value=''};
+
+async function init(){await openDB();$('dbStatus').textContent='LOCAL DATA ✓';const today=localISO();$('date').value=today;$('wdate').value=today;$('session').value=suggestedSession(today);$('exportTo').value=today;$('exportFrom').value=addDays(today,-13);await loadDaily();await loadWorkout();await renderAnalytics();if('serviceWorker'in navigator){navigator.serviceWorker.register('service-worker.js').catch(()=>{})}}
+init().catch(e=>{console.error(e);$('dbStatus').textContent='DATA ERROR'});
+})();
+</script>
+</body>
+</html>
